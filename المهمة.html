@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>قائمة مهامي</title>
+  <style>
+    body {
+      font-family: Tahoma, Arial, sans-serif;
+      background: #eef1f6;
+      margin: 0;
+      padding: 15px;
+    }
+    .card {
+      width: 500px;
+      margin: auto;
+      background: white;
+      border: 1px solid #ccc;
+    }
+    .top {
+      background: #4a6cf7;
+      color: white;
+      text-align: center;
+      padding: 15px;
+    }
+    .body {
+      padding: 15px;
+    }
+    input[type="text"] {
+      width: 72%;
+      padding: 7px;
+      font-size: 14px;
+    }
+    button {
+      padding: 7px 12px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .tabs {
+      margin: 12px 0;
+      border-bottom: 1px solid #ddd;
+      padding-bottom: 8px;
+    }
+    ul {
+      padding: 0;
+      list-style: none;
+    }
+    li {
+      border: 1px solid #ddd;
+      padding: 8px;
+      margin-bottom: 6px;
+      background: #fafafa;
+    }
+    .done {
+      text-decoration: line-through;
+      color: gray;
+    }
+    .del {
+      float: left;
+      background: #e05252;
+      color: white;
+      border: none;
+      padding: 4px 8px;
+    }
+    .bottom {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid #ddd;
+    }
+    #clearDone {
+      float: left;
+      background: #e05252;
+      color: white;
+      border: none;
+    }
+    .note {
+      text-align: center;
+      color: #666;
+      font-size: 12px;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <div class="top">
+      <h2>قائمة مهامي</h2>
+      <div>كن منظما ومنتجا</div>
+    </div>
+
+    <div class="body">
+      <div>
+        <input type="text" id="inp" placeholder="ما المهمة التي تريد إنجازها ؟">
+        <button id="add" onclick="addTask()">إضافة</button>
+      </div>
+
+      <div class="tabs">
+        <button onclick="setFilter('all')">الكل</button>
+        <button onclick="setFilter('active')">النشطة</button>
+        <button onclick="setFilter('done')">المكتملة</button>
+      </div>
+
+      <ul id="list">
+        <li id="empty">لا توجد مهام بعد. أضف مهمة من الأعلى</li>
+      </ul>
+
+      <div class="bottom">
+        <span id="left">المهام المتبقية : 0</span>
+        <button id="clearDone" onclick="clearDone()">حذف المكتملة</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="note">جامعة الأقصى - كلية الإدارة - تصميم وإدارة مواقع الإنترنت 1</div>
+
+  <script>
+    var filter = "all";
+
+    function addTask() {
+      var inp = document.getElementById("inp");
+      var text = inp.value;
+
+      if (text == "") {
+        alert("اكتب مهمة أولاً");
+        return;
+      }
+
+      var empty = document.getElementById("empty");
+      if (empty != null) {
+        empty.remove();
+      }
+
+      var li = document.createElement("li");
+
+      var cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.onclick = function () {
+        if (cb.checked) {
+          span.className = "done";
+        } else {
+          span.className = "";
+        }
+        updateView();
+      };
+
+      var span = document.createElement("span");
+      span.innerHTML = " " + text;
+
+      var btn = document.createElement("button");
+      btn.innerHTML = "حذف";
+      btn.className = "del";
+      btn.onclick = function () {
+        li.remove();
+        updateView();
+      };
+
+      li.appendChild(cb);
+      li.appendChild(span);
+      li.appendChild(btn);
+
+      document.getElementById("list").appendChild(li);
+      inp.value = "";
+      updateView();
+    }
+
+    function setFilter(f) {
+      filter = f;
+      updateView();
+    }
+
+    function updateView() {
+      var list = document.getElementById("list");
+      var items = list.getElementsByTagName("li");
+      var count = 0;
+      var taskCount = 0;
+
+      for (var i = 0; i < items.length; i++) {
+        if (items[i].id == "empty") {
+          continue;
+        }
+        taskCount++;
+        var cb = items[i].getElementsByTagName("input")[0];
+        var isDone = cb.checked;
+
+        if (!isDone) {
+          count++;
+        }
+
+        if (filter == "all") {
+          items[i].style.display = "block";
+        } else if (filter == "active") {
+          if (isDone) items[i].style.display = "none";
+          else items[i].style.display = "block";
+        } else if (filter == "done") {
+          if (isDone) items[i].style.display = "block";
+          else items[i].style.display = "none";
+        }
+      }
+
+      document.getElementById("left").innerHTML = "المهام المتبقية : " + count;
+
+      if (taskCount == 0 && document.getElementById("empty") == null) {
+        list.innerHTML = '<li id="empty">لا توجد مهام بعد. أضف مهمة من الأعلى</li>';
+      }
+    }
+
+    function clearDone() {
+      var list = document.getElementById("list");
+      var items = list.getElementsByTagName("li");
+
+      for (var i = items.length - 1; i >= 0; i--) {
+        if (items[i].id == "empty") {
+          continue;
+        }
+        var cb = items[i].getElementsByTagName("input")[0];
+        if (cb.checked) {
+          items[i].remove();
+        }
+      }
+      updateView();
+    }
+  </script>
+
+</body>
+</html>
